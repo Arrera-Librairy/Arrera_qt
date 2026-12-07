@@ -15,7 +15,9 @@
 #include "arrera_qt/asegmentedbutton.h"
 #include "arrera_qt/asettingrow.h"
 #include "arrera_qt/aslider.h"
+#include "arrera_qt/aspinbox.h"
 #include "arrera_qt/aswitch.h"
+#include "arrera_qt/atabwidget.h"
 
 #include <functional>
 
@@ -166,7 +168,15 @@ ArreraWidgetCollection::ArreraWidgetCollection(QObject *parent)
         makePlugin<ASettingRow>(
             "ASettingRow", "arrera_qt/asettingrow.h",
             "Ligne de paramètre style AdwActionRow", false,
-            QStringLiteral("<widget class=\"ASettingRow\" name=\"aSettingRow\"><property name=\"title\"><string>Paramètre</string></property></widget>"), this)
+            QStringLiteral("<widget class=\"ASettingRow\" name=\"aSettingRow\"><property name=\"title\"><string>Paramètre</string></property></widget>"), this),
+        makePlugin<ASpinBox>(
+            "ASpinBox", "arrera_qt/aspinbox.h",
+            "Sélecteur numérique avec boutons - / + style M3 / GTK4", false,
+            QStringLiteral("<widget class=\"ASpinBox\" name=\"aSpinBox\"/>"), this),
+        makePlugin<ATabWidget>(
+            "ATabWidget", "arrera_qt/atabwidget.h",
+            "Conteneur à onglets animés (Pill ou Underline)", true,
+            QStringLiteral("<widget class=\"ATabWidget\" name=\"aTabWidget\"><widget class=\"QWidget\" name=\"tab\"><attribute name=\"title\"><string>Onglet 1</string></attribute></widget><widget class=\"QWidget\" name=\"tab_2\"><attribute name=\"title\"><string>Onglet 2</string></attribute></widget></widget>"), this)
     };
 }
 

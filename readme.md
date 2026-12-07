@@ -20,8 +20,8 @@ include(FetchContent)
 
 FetchContent_Declare(
     arrera_qt
-    GIT_REPOSITORY https://github.com/<utilisateur>/arrera_qt.git
-    GIT_TAG main
+    GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
+    GIT_TAG v1.1.0
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -88,17 +88,21 @@ Chaque thème expose automatiquement des tokens accessibles via `Arrera_Theme::c
 
 ## Catalogue des widgets
 
+> Voir [docs.md](docs.md) pour la documentation détaillée (constructeurs, propriétés, signaux et exemples C++ de chaque widget).
+
 | Catégorie | Widget | Header | Rôle principal |
 | :--- | :--- | :--- | :--- |
 | **Conteneurs** | `AFrame` | `arrera_qt/aframe.h` | Carte arrondie (`Filled`, `Elevated`, `Outlined`) |
 | | `AApplicationBar` | `arrera_qt/aapplicationbar.h` | Barre latérale de navigation |
 | | `AScrollArea` / `AScrollBar` | `arrera_qt/ascrollarea.h` | Zone et barres de défilement fines |
+| | `ATabWidget` | `arrera_qt/atabwidget.h` | Conteneur à onglets animés (`Pill`, `Underline`) |
 | **Boutons & Nav** | `APushButton` | `arrera_qt/apushbutton.h` | Bouton pilule (`Primary`, `Secondary`, `Outlined`, `Flat`, `Destructive`) |
 | | `ANavButton` | `arrera_qt/anavbutton.h` | Bouton d'onglet checkable (`Horizontal` / `Vertical`) pour `AApplicationBar` |
 | | `ASegmentedButton` | `arrera_qt/asegmentedbutton.h` | Sélecteur segmenté animé |
 | **Saisie & Choix** | `ASearchBar` | `arrera_qt/asearchbar.h` | Barre de recherche pilule avec loupe et bouton effacer |
 | | `ALineEdit` | `arrera_qt/alineedit.h` | Champ texte formulaire (mot de passe avec œil, état erreur) |
 | | `AComboBox` | `arrera_qt/acombobox.h` | Liste déroulante stylée avec popup thématisé |
+| | `ASpinBox` | `arrera_qt/aspinbox.h` | Sélecteur numérique avec boutons `-` / `+` |
 | | `ASwitch` | `arrera_qt/aswitch.h` | Interrupteur ON/OFF animé |
 | | `ACheckBox` | `arrera_qt/acheckbox.h` | Case à cocher animée (états décoché/coché/partiel) |
 | | `ARadioButton` | `arrera_qt/aradiobutton.h` | Bouton radio animé |

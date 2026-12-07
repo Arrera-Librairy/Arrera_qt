@@ -13,7 +13,9 @@
 #include "arrera_qt/asegmentedbutton.h"
 #include "arrera_qt/asettingrow.h"
 #include "arrera_qt/aslider.h"
+#include "arrera_qt/aspinbox.h"
 #include "arrera_qt/aswitch.h"
+#include "arrera_qt/atabwidget.h"
 #include "arrera_qt/atoast.h"
 
 #include <QHBoxLayout>
@@ -28,17 +30,62 @@ test_ui::test_ui(QWidget *parent)
 {
     ui->setupUi(this);
     ui->lineEdit->setPlaceholderText(tr("Rechercher dans Arrera Qt..."));
+    setupMainLayout();
     setupThemeControls();
     setupButtonShowcase();
     setupFrameShowcase();
     setupControlsShowcase();
     setupNavigationAndFeedbackShowcase();
     setupComfortShowcase();
+    setupSpinAndTabsShowcase();
 }
 
 test_ui::~test_ui()
 {
     delete ui;
+}
+
+void test_ui::setupMainLayout()
+{
+    resize(1080, 760);
+    setMinimumSize(840, 560);
+
+    // Détache les widgets existants de l'ancien QVBoxLayout généré par le .ui
+    if (QLayout *oldLayout = ui->centralwidget->layout()) {
+        oldLayout->removeWidget(ui->frame);
+        oldLayout->removeWidget(ui->frame_2);
+        oldLayout->removeWidget(ui->lineEdit);
+        oldLayout->removeWidget(ui->pushButton);
+        while (QLayoutItem *item = oldLayout->takeAt(0)) {
+            delete item;
+        }
+        delete oldLayout;
+    }
+
+    ui->verticalLayout_2->setSpacing(14);
+
+    // AApplicationBar en vraie barre latérale à gauche
+    ui->frame_2->setFixedWidth(185);
+    ui->frame_2->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+
+    // Zone scrollable principale pour que tous les widgets restent toujours visibles
+    auto *mainScroll = new AScrollArea(ui->centralwidget);
+    ui->frame->setParent(mainScroll);
+    mainScroll->setWidget(ui->frame);
+
+    auto *rightLayout = new QVBoxLayout();
+    rightLayout->setContentsMargins(0, 0, 0, 0);
+    rightLayout->setSpacing(12);
+    rightLayout->addWidget(ui->lineEdit);
+    rightLayout->addWidget(mainScroll, 1);
+    rightLayout->addWidget(ui->pushButton);
+
+    auto *rootLayout = new QHBoxLayout(ui->centralwidget);
+    rootLayout->setContentsMargins(16, 16, 16, 16);
+    rootLayout->setSpacing(16);
+    rootLayout->addWidget(ui->frame_2);
+    rootLayout->addLayout(rightLayout, 1);
+    ui->centralwidget->setLayout(rootLayout);
 }
 
 void test_ui::setupThemeControls()
@@ -331,5 +378,12 @@ void test_ui::setupComfortShowcase()
     ui->pushButton->setText(tr("Tester Toast Info"));
     connect(ui->pushButton, &APushButton::clicked, this, [this]() {
         AToast::showToast(this, tr("Action déclenchée depuis APushButton"), AToast::Type::Info);
+    });
+}
+
+void test_ui::setupSpinAndTabsShowcase()
+{
+    connect(ui->underlineSwitch, &ASwitch::toggled, ui->tabWidget, [this](bool checked) {
+        ui->tabWidget->setTabStyle(checked ? ATabWidget::TabStyle::Underline : ATabWidget::TabStyle::Pill);
     });
 }

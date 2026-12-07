@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(arrera_qt VERSION 1.0.1 LANGUAGES CXX)
+project(arrera_qt VERSION 1.1.0 LANGUAGES CXX)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
@@ -31,7 +31,9 @@ qt_add_library(arrera_qt STATIC
     include/arrera_qt/asegmentedbutton.h
     include/arrera_qt/asettingrow.h
     include/arrera_qt/aslider.h
+    include/arrera_qt/aspinbox.h
     include/arrera_qt/aswitch.h
+    include/arrera_qt/atabwidget.h
     include/arrera_qt/atoast.h
     src/aapplicationbar.cpp
     src/acheckbox.cpp
@@ -50,7 +52,9 @@ qt_add_library(arrera_qt STATIC
     src/asegmentedbutton.cpp
     src/asettingrow.cpp
     src/aslider.cpp
+    src/aspinbox.cpp
     src/aswitch.cpp
+    src/atabwidget.cpp
     src/atoast.cpp
 )
 add_library(Arrera::Qt ALIAS arrera_qt)

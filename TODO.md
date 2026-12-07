@@ -12,6 +12,8 @@ Feuille de route pour faire d'`Arrera::Qt` une bibliothèque complète au style 
 - [x] `AApplicationBar` (barre de navigation latérale)
 - [x] `ASearchBar` (barre de recherche en pilule : loupe vectorielle, bouton effacer, animations hover/focus, `sizeHint()` et état désactivé)
 - [x] `APushButton` (bouton pilule avec variantes `Primary`, `Secondary`, `Outlined`, `Flat`, `Destructive`, états complet et `sizeHint()`)
+- [x] `ASpinBox` (sélecteur numérique avec boutons stepper `-` / `+`)
+- [x] `ATabWidget` (conteneur à onglets animés `Pill` / `Underline`)
 
 ---
 

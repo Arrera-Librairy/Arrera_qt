@@ -16,12 +16,14 @@ public:
     ~test_ui();
 
 private:
+    void setupMainLayout();
     void setupThemeControls();
     void setupButtonShowcase();
     void setupFrameShowcase();
     void setupControlsShowcase();
     void setupNavigationAndFeedbackShowcase();
     void setupComfortShowcase();
+    void setupSpinAndTabsShowcase();
 
     Ui::test_ui *ui;
 };

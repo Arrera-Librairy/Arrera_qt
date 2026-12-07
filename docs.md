@@ -13,6 +13,7 @@ Guide complet d'utilisation de la bibliothèque **Arrera Qt** (Qt 6 / C++17), in
    - [`AFrame`](#aframe)
    - [`AApplicationBar`](#aapplicationbar)
    - [`AScrollArea` & `AScrollBar`](#ascrollarea--ascrollbar)
+   - [`ATabWidget`](#atabwidget)
 5. [Boutons & Navigation](#5-boutons--navigation)
    - [`APushButton`](#apushbutton)
    - [`ANavButton`](#anavbutton)
@@ -21,6 +22,7 @@ Guide complet d'utilisation de la bibliothèque **Arrera Qt** (Qt 6 / C++17), in
    - [`ASearchBar`](#asearchbar)
    - [`ALineEdit`](#alineedit)
    - [`AComboBox`](#acombobox)
+   - [`ASpinBox`](#aspinbox)
    - [`ASwitch`](#aswitch)
    - [`ACheckBox`](#acheckbox)
    - [`ARadioButton`](#aradiobutton)
@@ -51,7 +53,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.0.0
+    GIT_TAG v1.1.0
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -269,6 +271,30 @@ scroll->setWidget(monContenu);
 
 ---
 
+### `ATabWidget`
+**Header :** `arrera_qt/atabwidget.h` · **Hérite de :** `QTabWidget`
+
+Conteneur à onglets animés avec barre d'onglets personnalisée (`ATabBar`) et panneau carte arrondi optionnel.
+
+- **Styles d'onglets (`ATabWidget::TabStyle`) :**
+  - `Pill` *(défaut)* : barre en pilule (`surfaceContainer`) avec indicateur actif coulissant (`Highlight`).
+  - `Underline` : barre épurée avec indicateur inférieur glissant (`3px` `Highlight`) style Material 3 Primary Tabs.
+- **Propriétés & méthodes :**
+  - `tabStyle` / `setTabStyle(TabStyle)`
+  - `cardPane` / `setCardPane(bool)` *(défaut : `true`, dessine un panneau carte arrondi sous les onglets)*
+  - `cornerRadius` / `setCornerRadius(int)` *(suit `tokens.radiusLarge` par défaut)*
+  - Toute l'API standard de `QTabWidget` (`addTab`, `insertTab`, `removeTab`, `setCurrentIndex`, `setTabPosition`, `setTabsClosable`, etc.).
+- **Signaux :** `tabStyleChanged(TabStyle)`, `cardPaneChanged(bool)`, `cornerRadiusChanged(int)` + signaux `QTabWidget`.
+
+```cpp
+auto *tabs = new ATabWidget(parent);
+tabs->setTabStyle(ATabWidget::TabStyle::Pill);
+tabs->addTab(pageGeneral, "Général");
+tabs->addTab(pageAvance, "Avancé");
+```
+
+---
+
 ## 5. Boutons & Navigation
 
 ### `APushButton`
@@ -412,6 +438,22 @@ auto *combo = new AComboBox(parent);
 combo->addItems(Arrera_Theme::availableThemes());
 connect(combo, &AComboBox::currentTextChanged,
         Arrera_Theme::instance(), &Arrera_Theme::setTheme);
+```
+
+---
+
+### `ASpinBox`
+**Header :** `arrera_qt/aspinbox.h` · **Hérite de :** `QSpinBox`
+
+Sélecteur numérique avec champs arrondis (`radiusMedium`), animations hover/focus et boutons stepper `-` / `+` circulaires à droite (répétition automatique au maintien et désactivation automatique aux bornes `minimum()` / `maximum()`).
+
+- **Propriétés & méthodes :** `cornerRadius` / `setCornerRadius(int)` + toute l'API standard de `QSpinBox` (`setRange`, `setValue`, `setSingleStep`, `setPrefix`, `setSuffix`, `valueChanged`, etc.).
+
+```cpp
+auto *spin = new ASpinBox(parent);
+spin->setRange(0, 100);
+spin->setValue(42);
+spin->setSuffix(" %");
 ```
 
 ---
@@ -564,7 +606,7 @@ Notification flottante en pilule ancrée en bas de la fenêtre parente (se recen
 ## 8. Utilisation avec Qt Designer
 
 ### Méthode 1 — Promotion de widgets (sans compilation de plugin)
-1. Placez un widget standard Qt dans votre `.ui` (ex. `QFrame`, `QPushButton`, `QComboBox`, `QLineEdit`, `QSlider`, `QProgressBar`, `QCheckBox`, `QRadioButton`, `QLabel`, `QScrollArea`).
+1. Placez un widget standard Qt dans votre `.ui` (ex. `QFrame`, `QPushButton`, `QComboBox`, `QSpinBox`, `QTabWidget`, `QLineEdit`, `QSlider`, `QProgressBar`, `QCheckBox`, `QRadioButton`, `QLabel`, `QScrollArea`).
 2. Clic droit → **Promote to...**
 3. Renseignez le nom de la classe Arrera (ex. `APushButton`) et le header correspondant (`arrera_qt/apushbutton.h`).
 
@@ -579,4 +621,4 @@ cmake --build build
 cmake --install build
 ```
 
-Les 16 widgets formulaires/conteneurs apparaîtront alors directement dans le panneau latéral de Qt Designer sous le groupe **"Arrera Qt"**.
+Les 18 widgets formulaires/conteneurs apparaîtront alors directement dans le panneau latéral de Qt Designer sous le groupe **"Arrera Qt"**.
