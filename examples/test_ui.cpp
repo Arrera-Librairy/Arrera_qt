@@ -386,4 +386,20 @@ void test_ui::setupSpinAndTabsShowcase()
     connect(ui->underlineSwitch, &ASwitch::toggled, ui->tabWidget, [this](bool checked) {
         ui->tabWidget->setTabStyle(checked ? ATabWidget::TabStyle::Underline : ATabWidget::TabStyle::Pill);
     });
+
+    const QStringList extraTabs = {
+        tr("Réseau"),
+        tr("Sécurité"),
+        tr("Extensions"),
+        tr("Stockage"),
+        tr("Journal"),
+        tr("Avancé")
+    };
+    for (const QString &title : extraTabs) {
+        auto *page = new QWidget(ui->tabWidget);
+        auto *layout = new QVBoxLayout(page);
+        layout->setContentsMargins(14, 12, 14, 12);
+        layout->addWidget(new ALabel(tr("Contenu de l'onglet « %1 »").arg(title), ALabel::Typography::Body, page));
+        ui->tabWidget->addTab(page, title);
+    }
 }

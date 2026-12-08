@@ -53,7 +53,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.0
+    GIT_TAG v1.1.1
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -282,6 +282,7 @@ Conteneur à onglets animés avec barre d'onglets personnalisée (`ATabBar`) et 
 - **Propriétés & méthodes :**
   - `tabStyle` / `setTabStyle(TabStyle)`
   - `cardPane` / `setCardPane(bool)` *(défaut : `true`, dessine un panneau carte arrondi sous les onglets)*
+  - `overflowMenuEnabled` / `setOverflowMenuEnabled(bool)` *(défaut : `true`, affiche un bouton menu `▾` dès que les onglets dépassent la largeur disponible, en plus des flèches `<` `>` et du défilement à la molette)*
   - `cornerRadius` / `setCornerRadius(int)` *(suit `tokens.radiusLarge` par défaut)*
   - Toute l'API standard de `QTabWidget` (`addTab`, `insertTab`, `removeTab`, `setCurrentIndex`, `setTabPosition`, `setTabsClosable`, etc.).
 - **Signaux :** `tabStyleChanged(TabStyle)`, `cardPaneChanged(bool)`, `cornerRadiusChanged(int)` + signaux `QTabWidget`.
@@ -402,9 +403,9 @@ connect(search, &ASearchBar::searchRequested, this, &MonWidget::lancerRecherche)
 ---
 
 ### `ALineEdit`
-**Header :** `arrera_qt/alineedit.h` · **Hérite de :** `QWidget`
+**Header :** `arrera_qt/alineedit.h` · **Hérite de :** `QLineEdit`
 
-Champ texte standard pour formulaires (coins `radiusMedium`, hauteur min. 42 px) avec mode mot de passe et état d'erreur.
+Champ texte standard pour formulaires (coins `radiusMedium`, hauteur min. 42 px) avec mode mot de passe et état d'erreur. Hérite directement de `QLineEdit`, ce qui permet de promouvoir un `QLineEdit` en `ALineEdit` dans Qt Designer.
 
 - **Propriétés & méthodes :**
   - `text` / `setText(const QString &)`, `placeholderText` / `setPlaceholderText(const QString &)`

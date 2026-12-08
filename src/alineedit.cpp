@@ -1,12 +1,17 @@
 #include "arrera_qt/alineedit.h"
 #include "arrera_qt/arrera_theme.h"
 
+#include <QApplication>
 #include <QEnterEvent>
 #include <QFontMetrics>
 #include <QPainter>
 #include <QPainterPath>
 
 namespace {
+constexpr int kActionBtnSize = 24;
+constexpr int kActionGap = 4;
+constexpr int kRightPadding = 10;
+
 QColor blendColors(const QColor &base, const QColor &overlay, qreal ratio)
 {
     const qreal clamped = qBound(0.0, ratio, 1.0);
@@ -34,7 +39,7 @@ public:
         : QAbstractButton(parent)
         , _kind(kind)
     {
-        setFixedSize(24, 24);
+        setFixedSize(kActionBtnSize, kActionBtnSize);
         setCursor(Qt::PointingHandCursor);
         setFocusPolicy(Qt::NoFocus);
         if (kind == Kind::Clear) {
@@ -66,7 +71,7 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        const QColor textCol = palette().color(QPalette::WindowText);
+        const QColor textCol = QApplication::palette().color(QPalette::WindowText);
 
         if (isDown()) {
             painter.setBrush(withAlpha(textCol, 40));
@@ -87,7 +92,6 @@ protected:
             painter.drawLine(QPointF(m, m), QPointF(width() - m, height() - m));
             painter.drawLine(QPointF(width() - m, m), QPointF(m, height() - m));
         } else {
-            // Icône œil vectorielle
             const qreal cx = width() / 2.0;
             const qreal cy = height() / 2.0;
             QPainterPath eye;
@@ -113,7 +117,9 @@ private:
 } // namespace
 
 ALineEdit::ALineEdit(QWidget *parent)
-    : QWidget(parent)
+    : QLineEdit(parent)
+    , _clearBtn(nullptr)
+    , _eyeBtn(nullptr)
     , _requestedEchoMode(QLineEdit::Normal)
     , _passwordVisible(false)
     , _clearButtonEnabled(false)
@@ -121,6 +127,7 @@ ALineEdit::ALineEdit(QWidget *parent)
     , _hasError(false)
     , _hasCustomRadius(false)
     , _cornerRadius(12)
+    , _anim(nullptr)
 {
     init();
 }
@@ -134,27 +141,16 @@ ALineEdit::ALineEdit(const QString &placeholder, QWidget *parent)
 void ALineEdit::init()
 {
     setMinimumHeight(42);
-    setCursor(Qt::IBeamCursor);
-    setFocusPolicy(Qt::StrongFocus);
-
-    _lineEdit = new QLineEdit(this);
-    _lineEdit->setFrame(false);
-    _lineEdit->setAttribute(Qt::WA_MacShowFocusRect, false);
-    _lineEdit->setStyleSheet(QStringLiteral("QLineEdit { background: transparent; border: none; }"));
-    setFocusProxy(_lineEdit);
+    setFrame(false);
+    setAutoFillBackground(false);
+    setAttribute(Qt::WA_MacShowFocusRect, false);
+    QLineEdit::setClearButtonEnabled(false);
 
     _clearBtn = new InlineActionButton(InlineActionButton::Kind::Clear, this);
     _clearBtn->setVisible(false);
 
     _eyeBtn = new InlineActionButton(InlineActionButton::Kind::PasswordEye, this);
     _eyeBtn->setVisible(false);
-
-    _layout = new QHBoxLayout(this);
-    _layout->setSpacing(6);
-    _layout->addWidget(_lineEdit, 1);
-    _layout->addWidget(_clearBtn);
-    _layout->addWidget(_eyeBtn);
-    setLayout(_layout);
 
     _anim = new QVariantAnimation(this);
     _anim->setDuration(Arrera_Theme::currentTokens().animationDuration);
@@ -163,45 +159,23 @@ void ALineEdit::init()
         update();
     });
 
-    connect(_lineEdit, &QLineEdit::textChanged, this, [this](const QString &t) {
+    connect(this, &QLineEdit::textChanged, this, [this]() {
         updateActionButtons();
-        emit textChanged(t);
     });
-    connect(_lineEdit, &QLineEdit::textEdited, this, &ALineEdit::textEdited);
-    connect(_lineEdit, &QLineEdit::returnPressed, this, &ALineEdit::returnPressed);
-    connect(_lineEdit, &QLineEdit::editingFinished, this, &ALineEdit::editingFinished);
 
-    connect(_clearBtn, &QAbstractButton::clicked, this, &ALineEdit::clear);
+    connect(_clearBtn, &QAbstractButton::clicked, this, [this]() {
+        clear();
+        setFocus();
+    });
+
     connect(_eyeBtn, &QAbstractButton::toggled, this, [this](bool visible) {
         _passwordVisible = visible;
-        _lineEdit->setEchoMode(_passwordVisible ? QLineEdit::Normal : _requestedEchoMode);
+        QLineEdit::setEchoMode(_passwordVisible ? QLineEdit::Normal : _requestedEchoMode);
     });
 
-    _lineEdit->installEventFilter(this);
-
-    updateLayoutMargins();
     updateThemeColors();
     _currentCol = targetBackgroundColor();
-}
-
-QString ALineEdit::text() const
-{
-    return _lineEdit->text();
-}
-
-void ALineEdit::setText(const QString &text)
-{
-    _lineEdit->setText(text);
-}
-
-QString ALineEdit::placeholderText() const
-{
-    return _lineEdit->placeholderText();
-}
-
-void ALineEdit::setPlaceholderText(const QString &text)
-{
-    _lineEdit->setPlaceholderText(text);
+    updateActionButtons();
 }
 
 QLineEdit::EchoMode ALineEdit::echoMode() const
@@ -214,20 +188,11 @@ void ALineEdit::setEchoMode(QLineEdit::EchoMode mode)
     _requestedEchoMode = mode;
     if (mode != QLineEdit::Password && mode != QLineEdit::PasswordEchoOnEdit) {
         _passwordVisible = false;
-        _eyeBtn->setChecked(false);
+        if (_eyeBtn) {
+            _eyeBtn->setChecked(false);
+        }
     }
-    _lineEdit->setEchoMode(_passwordVisible ? QLineEdit::Normal : _requestedEchoMode);
-    updateActionButtons();
-}
-
-bool ALineEdit::isReadOnly() const
-{
-    return _lineEdit->isReadOnly();
-}
-
-void ALineEdit::setReadOnly(bool readOnly)
-{
-    _lineEdit->setReadOnly(readOnly);
+    QLineEdit::setEchoMode(_passwordVisible ? QLineEdit::Normal : _requestedEchoMode);
     updateActionButtons();
 }
 
@@ -258,8 +223,10 @@ void ALineEdit::setPasswordToggleEnabled(bool enable)
     _passwordToggleEnabled = enable;
     if (!enable && _passwordVisible) {
         _passwordVisible = false;
-        _eyeBtn->setChecked(false);
-        _lineEdit->setEchoMode(_requestedEchoMode);
+        if (_eyeBtn) {
+            _eyeBtn->setChecked(false);
+        }
+        QLineEdit::setEchoMode(_requestedEchoMode);
     }
     updateActionButtons();
 }
@@ -295,43 +262,60 @@ void ALineEdit::setCornerRadius(int radius)
     update();
 }
 
-void ALineEdit::clear()
-{
-    _lineEdit->clear();
-    _lineEdit->setFocus();
-}
-
-void ALineEdit::selectAll()
-{
-    _lineEdit->selectAll();
-}
-
 void ALineEdit::updateActionButtons()
 {
+    if (!_clearBtn || !_eyeBtn) {
+        return;
+    }
+
     const bool isPasswordMode = (_requestedEchoMode == QLineEdit::Password
                                  || _requestedEchoMode == QLineEdit::PasswordEchoOnEdit);
     const bool showEye = _passwordToggleEnabled && isPasswordMode && isEnabled();
-    const bool showClear = _clearButtonEnabled && !_lineEdit->text().isEmpty()
+    const bool showClear = _clearButtonEnabled && !text().isEmpty()
                            && !isReadOnly() && isEnabled();
 
     _eyeBtn->setVisible(showEye);
     _clearBtn->setVisible(showClear);
-    updateLayoutMargins();
+    layoutActionButtons();
 }
 
-void ALineEdit::updateLayoutMargins()
+void ALineEdit::layoutActionButtons()
 {
-    const bool hasTrailing = _clearBtn->isVisible() || _eyeBtn->isVisible();
-    _layout->setContentsMargins(14, 0, hasTrailing ? 10 : 14, 0);
+    if (!_clearBtn || !_eyeBtn) {
+        return;
+    }
+
+    const int y = (height() - kActionBtnSize) / 2;
+    int rightEdge = width() - kRightPadding;
+
+    if (_eyeBtn->isVisible()) {
+        rightEdge -= kActionBtnSize;
+        _eyeBtn->setGeometry(rightEdge, y, kActionBtnSize, kActionBtnSize);
+        _eyeBtn->raise();
+        rightEdge -= kActionGap;
+    }
+
+    if (_clearBtn->isVisible()) {
+        rightEdge -= kActionBtnSize;
+        _clearBtn->setGeometry(rightEdge, y, kActionBtnSize, kActionBtnSize);
+        _clearBtn->raise();
+        rightEdge -= kActionGap;
+    }
+
+    const int rightMargin = (_eyeBtn->isVisible() || _clearBtn->isVisible())
+                                ? (width() - rightEdge + 4)
+                                : 12;
+    setTextMargins(12, 0, rightMargin, 0);
 }
 
 void ALineEdit::updateThemeColors()
 {
     const ArreraThemeTokens tokens = Arrera_Theme::currentTokens();
-    const QColor textCol = palette().color(QPalette::Text);
-    const QColor windowText = palette().color(QPalette::WindowText);
-    const QColor highlight = palette().color(QPalette::Highlight);
-    const QColor highlightedText = palette().color(QPalette::HighlightedText);
+    const QPalette &appPal = QApplication::palette();
+    const QColor textCol = appPal.color(QPalette::Text);
+    const QColor windowText = appPal.color(QPalette::WindowText);
+    const QColor highlight = appPal.color(QPalette::Highlight);
+    const QColor highlightedText = appPal.color(QPalette::HighlightedText);
 
     if (_anim) {
         _anim->setDuration(tokens.animationDuration);
@@ -345,23 +329,31 @@ void ALineEdit::updateThemeColors()
     _focusCol = tokens.surfaceElevated;
     _borderCol = tokens.outline;
 
-    QPalette lePalette = _lineEdit->palette();
+    QPalette lePalette = appPal;
+    lePalette.setColor(QPalette::Base, Qt::transparent);
     lePalette.setColor(QPalette::Text, isEnabled() ? textCol : withAlpha(textCol, 100));
     lePalette.setColor(QPalette::PlaceholderText, withAlpha(textCol, isEnabled() ? 128 : 80));
     lePalette.setColor(QPalette::Highlight, highlight);
     lePalette.setColor(QPalette::HighlightedText, highlightedText);
-    _lineEdit->setPalette(lePalette);
+    if (lePalette != palette()) {
+        setPalette(lePalette);
+    }
 
-    _clearBtn->update();
-    _eyeBtn->update();
+    if (_clearBtn) {
+        _clearBtn->update();
+    }
+    if (_eyeBtn) {
+        _eyeBtn->update();
+    }
 }
 
 QColor ALineEdit::targetBackgroundColor() const
 {
+    const QColor windowText = QApplication::palette().color(QPalette::WindowText);
     if (!isEnabled()) {
-        return withAlpha(palette().color(QPalette::WindowText), 20);
+        return withAlpha(windowText, 20);
     }
-    if (_lineEdit->hasFocus()) {
+    if (hasFocus()) {
         return _focusCol;
     }
     if (underMouse()) {
@@ -372,6 +364,9 @@ QColor ALineEdit::targetBackgroundColor() const
 
 void ALineEdit::animateToCurrentState()
 {
+    if (!_anim) {
+        return;
+    }
     const QColor target = targetBackgroundColor();
     if (!_currentCol.isValid()) {
         _currentCol = target;
@@ -384,26 +379,47 @@ void ALineEdit::animateToCurrentState()
     _anim->start();
 }
 
+void ALineEdit::resizeEvent(QResizeEvent *event)
+{
+    QLineEdit::resizeEvent(event);
+    layoutActionButtons();
+}
+
+void ALineEdit::showEvent(QShowEvent *event)
+{
+    QLineEdit::showEvent(event);
+    // Synchronise si setEchoMode/setClearButtonEnabled a été appelé via un pointeur QLineEdit*
+    if (!_passwordVisible && QLineEdit::echoMode() != _requestedEchoMode) {
+        _requestedEchoMode = QLineEdit::echoMode();
+        updateActionButtons();
+    }
+    layoutActionButtons();
+}
+
 void ALineEdit::changeEvent(QEvent *event)
 {
-    QWidget::changeEvent(event);
+    QLineEdit::changeEvent(event);
     switch (event->type()) {
+    case QEvent::ApplicationPaletteChange:
     case QEvent::PaletteChange:
         updateThemeColors();
-        _anim->stop();
+        if (_anim) {
+            _anim->stop();
+        }
         _currentCol = targetBackgroundColor();
         update();
         break;
     case QEvent::EnabledChange:
-        setCursor(isEnabled() ? Qt::IBeamCursor : Qt::ArrowCursor);
+    case QEvent::ReadOnlyChange:
         updateActionButtons();
         updateThemeColors();
-        _anim->stop();
+        if (_anim) {
+            _anim->stop();
+        }
         _currentCol = targetBackgroundColor();
         update();
         break;
     case QEvent::FontChange:
-        _lineEdit->setFont(font());
         updateGeometry();
         break;
     default:
@@ -413,41 +429,35 @@ void ALineEdit::changeEvent(QEvent *event)
 
 void ALineEdit::enterEvent(QEnterEvent *event)
 {
-    if (isEnabled() && !_lineEdit->hasFocus()) {
+    if (isEnabled() && !hasFocus()) {
         animateToCurrentState();
     }
-    QWidget::enterEvent(event);
+    QLineEdit::enterEvent(event);
 }
 
 void ALineEdit::leaveEvent(QEvent *event)
 {
-    if (isEnabled() && !_lineEdit->hasFocus()) {
+    if (isEnabled() && !hasFocus()) {
         animateToCurrentState();
     }
-    QWidget::leaveEvent(event);
+    QLineEdit::leaveEvent(event);
 }
 
-void ALineEdit::mousePressEvent(QMouseEvent *event)
+void ALineEdit::focusInEvent(QFocusEvent *event)
 {
-    if (isEnabled()) {
-        _lineEdit->setFocus(Qt::MouseFocusReason);
-    }
-    QWidget::mousePressEvent(event);
+    QLineEdit::focusInEvent(event);
+    animateToCurrentState();
 }
 
-bool ALineEdit::eventFilter(QObject *watched, QEvent *event)
+void ALineEdit::focusOutEvent(QFocusEvent *event)
 {
-    if (watched == _lineEdit) {
-        if (event->type() == QEvent::FocusIn || event->type() == QEvent::FocusOut) {
-            animateToCurrentState();
-        }
-    }
-    return QWidget::eventFilter(watched, event);
+    QLineEdit::focusOutEvent(event);
+    animateToCurrentState();
 }
 
 QSize ALineEdit::sizeHint() const
 {
-    const QFontMetrics fm(_lineEdit->font());
+    const QFontMetrics fm(font());
     return QSize(220, qMax(42, fm.height() + 18));
 }
 
@@ -458,25 +468,29 @@ QSize ALineEdit::minimumSizeHint() const
 
 void ALineEdit::paintEvent(QPaintEvent *event)
 {
-    Q_UNUSED(event);
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
 
-    const ArreraThemeTokens tokens = Arrera_Theme::currentTokens();
-    const qreal radius = qMin<qreal>(_cornerRadius, height() / 2.0);
+        const ArreraThemeTokens tokens = Arrera_Theme::currentTokens();
+        const QPalette &appPal = QApplication::palette();
+        const qreal radius = qMin<qreal>(_cornerRadius, height() / 2.0);
 
-    painter.setBrush(_currentCol);
+        painter.setBrush(_currentCol);
 
-    if (!isEnabled()) {
-        painter.setPen(QPen(withAlpha(palette().color(QPalette::WindowText), 28), 1.0));
-    } else if (_hasError) {
-        painter.setPen(QPen(tokens.danger, 2.0));
-    } else if (_lineEdit->hasFocus()) {
-        painter.setPen(QPen(palette().color(QPalette::Highlight), 2.0));
-    } else {
-        painter.setPen(QPen(_borderCol, 1.0));
+        if (!isEnabled()) {
+            painter.setPen(QPen(withAlpha(appPal.color(QPalette::WindowText), 28), 1.0));
+        } else if (_hasError) {
+            painter.setPen(QPen(tokens.danger, 2.0));
+        } else if (hasFocus()) {
+            painter.setPen(QPen(appPal.color(QPalette::Highlight), 2.0));
+        } else {
+            painter.setPen(QPen(_borderCol, 1.0));
+        }
+
+        const QRectF r = QRectF(rect()).adjusted(1.0, 1.0, -1.0, -1.0);
+        painter.drawRoundedRect(r, radius, radius);
     }
 
-    const QRectF r = QRectF(rect()).adjusted(1.0, 1.0, -1.0, -1.0);
-    painter.drawRoundedRect(r, radius, radius);
+    QLineEdit::paintEvent(event);
 }
