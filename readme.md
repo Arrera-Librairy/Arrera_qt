@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.1
+    GIT_TAG v1.1.2
 )
 FetchContent_MakeAvailable(arrera_qt)
 
