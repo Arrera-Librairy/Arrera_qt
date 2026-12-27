@@ -107,7 +107,9 @@ void ALabel::applyTextColor()
         col.setAlpha(255);
     }
 
-    QPalette pal = QApplication::palette();
+    // Ne fixer que WindowText : une palette entièrement figée ne recevrait plus
+    // les changements de thème propagés par la fenêtre parente.
+    QPalette pal;
     pal.setColor(QPalette::WindowText, col);
     setPalette(pal);
 }
