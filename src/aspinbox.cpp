@@ -131,7 +131,6 @@ void ASpinBox::init()
     if (QLineEdit *edit = lineEdit()) {
         edit->setFrame(false);
         edit->setAttribute(Qt::WA_MacShowFocusRect, false);
-        edit->setStyleSheet(QStringLiteral("QLineEdit { background: transparent; border: none; }"));
         edit->installEventFilter(this);
     }
 
@@ -233,7 +232,10 @@ void ASpinBox::updateThemeColors()
     _borderCol = tokens.outline;
 
     if (QLineEdit *edit = lineEdit()) {
+        // Fond transparent par la palette : une feuille de style sur ce champ interne
+        // empêcherait Qt de transmettre les changements de thème à tout le QSpinBox.
         QPalette lePalette = edit->palette();
+        lePalette.setColor(QPalette::Base, Qt::transparent);
         lePalette.setColor(QPalette::Text, isEnabled() ? textCol : withAlpha(textCol, 100));
         lePalette.setColor(QPalette::Highlight, highlight);
         lePalette.setColor(QPalette::HighlightedText, highlightedText);

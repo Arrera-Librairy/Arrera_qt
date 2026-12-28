@@ -630,6 +630,10 @@ void ATabWidget::updateOverflowButton()
 void ATabWidget::showOverflowMenu()
 {
     QMenu menu(this);
+    menu.setAttribute(Qt::WA_TranslucentBackground); // sinon, coins carrés derrière l'arrondi
+#ifdef Q_OS_WIN
+    menu.setWindowFlags(menu.windowFlags() | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
+#endif
     const ArreraThemeTokens tokens = Arrera_Theme::currentTokens();
     const QColor textCol = palette().color(QPalette::Text);
     const QColor highlight = palette().color(QPalette::Highlight);

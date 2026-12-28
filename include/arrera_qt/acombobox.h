@@ -26,6 +26,7 @@ public:
     QSize minimumSizeHint() const override;
 
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
@@ -35,7 +36,10 @@ protected:
 
 private:
     void updateThemeColors();
+    void setupPopup();
     void updatePopupStyle();
+    void paintPopupBackground(QWidget *popup);
+    void paintPopupScroller(QWidget *scroller);
     void animateToCurrentState();
     QColor targetBackgroundColor() const;
 

@@ -314,8 +314,6 @@ void ALineEdit::updateThemeColors()
     const QPalette &appPal = QApplication::palette();
     const QColor textCol = appPal.color(QPalette::Text);
     const QColor windowText = appPal.color(QPalette::WindowText);
-    const QColor highlight = appPal.color(QPalette::Highlight);
-    const QColor highlightedText = appPal.color(QPalette::HighlightedText);
 
     if (_anim) {
         _anim->setDuration(tokens.animationDuration);
@@ -329,15 +327,15 @@ void ALineEdit::updateThemeColors()
     _focusCol = tokens.surfaceElevated;
     _borderCol = tokens.outline;
 
-    QPalette lePalette = appPal;
+    // Ne fixe que les rôles propres au widget : les autres restent hérités, sinon Qt
+    // n'enverrait plus de PaletteChange lors d'un changement de thème.
+    QPalette lePalette;
     lePalette.setColor(QPalette::Base, Qt::transparent);
-    lePalette.setColor(QPalette::Text, isEnabled() ? textCol : withAlpha(textCol, 100));
     lePalette.setColor(QPalette::PlaceholderText, withAlpha(textCol, isEnabled() ? 128 : 80));
-    lePalette.setColor(QPalette::Highlight, highlight);
-    lePalette.setColor(QPalette::HighlightedText, highlightedText);
-    if (lePalette != palette()) {
-        setPalette(lePalette);
+    if (!isEnabled()) {
+        lePalette.setColor(QPalette::Text, withAlpha(textCol, 100));
     }
+    setPalette(lePalette);
 
     if (_clearBtn) {
         _clearBtn->update();

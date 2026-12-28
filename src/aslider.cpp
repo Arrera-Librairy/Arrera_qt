@@ -78,8 +78,7 @@ void ASlider::mousePressEvent(QMouseEvent *event)
         _dragging = true;
         setSliderDown(true);
         const int newVal = valueFromMousePos(event->pos());
-        setValue(newVal);
-        emit sliderMoved(newVal);
+        setValue(newVal); // émet aussi sliderMoved, car le curseur est enfoncé
         update();
         event->accept();
         return;
@@ -91,8 +90,7 @@ void ASlider::mouseMoveEvent(QMouseEvent *event)
 {
     if (isEnabled() && _dragging) {
         const int newVal = valueFromMousePos(event->pos());
-        setValue(newVal);
-        emit sliderMoved(newVal);
+        setValue(newVal); // émet aussi sliderMoved, car le curseur est enfoncé
         event->accept();
         return;
     }

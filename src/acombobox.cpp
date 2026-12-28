@@ -4,6 +4,7 @@
 #include <QAbstractItemView>
 #include <QFontMetrics>
 #include <QPainterPath>
+#include <QStyledItemDelegate>
 
 namespace {
 QColor blendColors(const QColor &base, const QColor &overlay, qreal ratio)
@@ -23,6 +24,39 @@ QColor withAlpha(QColor col, int alpha)
     col.setAlpha(qBound(0, alpha, 255));
     return col;
 }
+
+// Le délégué par défaut de QComboBox ignore les règles « ::item » de la feuille de style
+// (coins arrondis, marges). QStyledItemDelegate les applique, mais ne connaît pas les séparateurs.
+class PopupItemDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        if (isSeparator(index)) {
+            return QSize(1, 9);
+        }
+        return QStyledItemDelegate::sizeHint(option, index);
+    }
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        if (isSeparator(index)) {
+            const QRect line(option.rect.left() + 6, option.rect.center().y(), option.rect.width() - 12, 1);
+            painter->fillRect(line, Arrera_Theme::currentTokens().outline);
+            return;
+        }
+        QStyledItemDelegate::paint(painter, option, index);
+    }
+
+private:
+    // Marque posée par QComboBox::insertSeparator()
+    static bool isSeparator(const QModelIndex &index)
+    {
+        return index.data(Qt::AccessibleDescriptionRole).toString() == QLatin1String("separator");
+    }
+};
 } // namespace
 
 AComboBox::AComboBox(QWidget *parent)
@@ -42,6 +76,7 @@ AComboBox::AComboBox(QWidget *parent)
         update();
     });
 
+    setupPopup();
     updateThemeColors();
     _currentCol = targetBackgroundColor();
 }
@@ -82,6 +117,73 @@ void AComboBox::updateThemeColors()
     updatePopupStyle();
 }
 
+void AComboBox::setupPopup()
+{
+    setItemDelegate(new PopupItemDelegate(this));
+
+    // Qt peint un panneau rectangulaire opaque derrière la liste : la fenêtre devient
+    // transparente et eventFilter() y dessine un fond arrondi à la place.
+    QWidget *popup = view()->window();
+    popup->setAttribute(Qt::WA_TranslucentBackground);
+#ifdef Q_OS_WIN
+    // Sous Windows, la transparence exige une fenêtre sans cadre, et l'ombre est rectangulaire
+    popup->setWindowFlags(popup->windowFlags() | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
+#endif
+    popup->installEventFilter(this);
+    // Les flèches de défilement des listes plus hautes que l'écran
+    const QList<QWidget *> children = popup->findChildren<QWidget *>(Qt::FindDirectChildrenOnly);
+    for (QWidget *child : children) {
+        if (child != view()) {
+            child->installEventFilter(this);
+        }
+    }
+}
+
+bool AComboBox::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::Paint) {
+        QWidget *popup = view()->window();
+        if (watched == popup) {
+            paintPopupBackground(popup);
+            return true;
+        }
+        if (watched != view() && watched->parent() == popup) {
+            paintPopupScroller(static_cast<QWidget *>(watched));
+            return true;
+        }
+    }
+    return QComboBox::eventFilter(watched, event);
+}
+
+void AComboBox::paintPopupBackground(QWidget *popup)
+{
+    const ArreraThemeTokens tokens = Arrera_Theme::currentTokens();
+    QPainter painter(popup);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(tokens.outline, 1.0));
+    painter.setBrush(tokens.surfaceElevated);
+    painter.drawRoundedRect(QRectF(popup->rect()).adjusted(0.5, 0.5, -0.5, -0.5),
+                            tokens.radiusMedium, tokens.radiusMedium);
+}
+
+void AComboBox::paintPopupScroller(QWidget *scroller)
+{
+    const bool up = scroller->y() < view()->y();
+    const qreal cx = scroller->width() / 2.0;
+    const qreal cy = scroller->height() / 2.0;
+    const qreal dy = up ? -1.5 : 1.5;
+
+    QPainter painter(scroller);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(withAlpha(palette().color(QPalette::WindowText), 180), 1.6,
+                        Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    QPainterPath chevron;
+    chevron.moveTo(cx - 4.0, cy - dy);
+    chevron.lineTo(cx, cy + dy);
+    chevron.lineTo(cx + 4.0, cy - dy);
+    painter.drawPath(chevron);
+}
+
 void AComboBox::updatePopupStyle()
 {
     if (!view()) {
@@ -98,30 +200,26 @@ void AComboBox::updatePopupStyle()
 
     const QString qss = QStringLiteral(
         "QAbstractItemView {"
-        "  background-color: %1;"
-        "  color: %2;"
-        "  border: 1px solid %3;"
-        "  border-radius: %4px;"
-        "  padding: 4px;"
+        "  background-color: transparent;"
+        "  color: %1;"
+        "  border: none;"
+        "  padding: 5px;"
         "  outline: 0;"
         "}"
         "QAbstractItemView::item {"
         "  min-height: 28px;"
         "  padding: 4px 10px;"
-        "  border-radius: %5px;"
+        "  border-radius: %2px;"
         "}"
         "QAbstractItemView::item:hover {"
-        "  background-color: %6;"
+        "  background-color: %3;"
         "}"
         "QAbstractItemView::item:selected {"
-        "  background-color: %7;"
-        "  color: %8;"
+        "  background-color: %4;"
+        "  color: %5;"
         "}"
     )
-    .arg(tokens.surfaceElevated.name(QColor::HexArgb),
-         textCol.name(QColor::HexArgb),
-         tokens.outline.name(QColor::HexArgb))
-    .arg(tokens.radiusMedium)
+    .arg(textCol.name(QColor::HexArgb))
     .arg(tokens.radiusSmall)
     .arg(hoverBg.name(QColor::HexArgb),
          highlight.name(QColor::HexArgb),
