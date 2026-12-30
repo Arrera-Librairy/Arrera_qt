@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.3
+    GIT_TAG v1.1.4
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -123,4 +123,6 @@ Chaque thème expose automatiquement des tokens accessibles via `Arrera_Theme::c
   cmake --build build
   cmake --install build
   ```
+  Les widgets de chat `AChatView` et `AChatInput` y figurent aussi, pour les interfaces **Python** seulement.
+
   Le plugin doit être compilé avec la **même version de Qt et le même compilateur** que Qt Designer.

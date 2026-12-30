@@ -1,5 +1,7 @@
 #include "arrerawidgetcollection.h"
 
+#include "achatpreview.h"
+
 #include "arrera_qt/aapplicationbar.h"
 #include "arrera_qt/acheckbox.h"
 #include "arrera_qt/acombobox.h"
@@ -176,7 +178,15 @@ ArreraWidgetCollection::ArreraWidgetCollection(QObject *parent)
         makePlugin<ATabWidget>(
             "ATabWidget", "arrera_qt/atabwidget.h",
             "Conteneur à onglets animés (Pill ou Underline)", true,
-            QStringLiteral("<widget class=\"ATabWidget\" name=\"aTabWidget\"><widget class=\"QWidget\" name=\"tab\"><attribute name=\"title\"><string>Onglet 1</string></attribute></widget><widget class=\"QWidget\" name=\"tab_2\"><attribute name=\"title\"><string>Onglet 2</string></attribute></widget></widget>"), this)
+            QStringLiteral("<widget class=\"ATabWidget\" name=\"aTabWidget\"><widget class=\"QWidget\" name=\"tab\"><attribute name=\"title\"><string>Onglet 1</string></attribute></widget><widget class=\"QWidget\" name=\"tab_2\"><attribute name=\"title\"><string>Onglet 2</string></attribute></widget></widget>"), this),
+        makePlugin<AChatView>(
+            "AChatView", "arrera_qt/achatview.h",
+            "Conversation (Python seulement)", false,
+            QStringLiteral("<widget class=\"AChatView\" name=\"aChatView\"/>"), this),
+        makePlugin<AChatInput>(
+            "AChatInput", "arrera_qt/achatinput.h",
+            "Saisie de message avec bouton d'envoi (Python seulement)", false,
+            QStringLiteral("<widget class=\"AChatInput\" name=\"aChatInput\"><property name=\"placeholderText\"><string>Votre message</string></property></widget>"), this)
     };
 }
 

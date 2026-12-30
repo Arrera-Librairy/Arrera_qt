@@ -53,7 +53,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.3
+    GIT_TAG v1.1.4
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -622,4 +622,6 @@ cmake --build build
 cmake --install build
 ```
 
-Les 18 widgets formulaires/conteneurs apparaîtront alors directement dans le panneau latéral de Qt Designer sous le groupe **"Arrera Qt"**.
+Les widgets apparaîtront alors directement dans le panneau latéral de Qt Designer sous le groupe **"Arrera Qt"**.
+
+`AChatView` et `AChatInput` y figurent aussi, sous forme d'aperçus : ils n'existent que dans la version **Python** et ne doivent pas être utilisés dans un `.ui` destiné au C++.

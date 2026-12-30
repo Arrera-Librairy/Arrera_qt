@@ -1,6 +1,8 @@
 find_package(Qt6 REQUIRED COMPONENTS UiPlugin)
 
 add_library(arrera_qt_designer_plugin SHARED
+    achatpreview.h
+    achatpreview.cpp
     arrerawidgetcollection.h
     arrerawidgetcollection.cpp
 )
