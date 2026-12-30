@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(arrera_qt VERSION 1.1.4 LANGUAGES CXX)
+project(arrera_qt VERSION 1.1.5 LANGUAGES CXX)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 

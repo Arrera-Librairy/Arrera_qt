@@ -4,6 +4,7 @@
 
 #include <QAbstractButton>
 #include <QPainter>
+#include <QPointer>
 
 namespace {
 QColor withAlpha(QColor col, int alpha)
@@ -206,12 +207,20 @@ void ASettingRow::mouseReleaseEvent(QMouseEvent *event)
         _pressed = false;
         update();
         if (inside) {
+            // Un slot relié à ces signaux peut supprimer la ligne.
+            const QPointer<ASettingRow> guard(this);
             if (auto *btn = qobject_cast<QAbstractButton *>(_trailingWidget)) {
                 if (btn->isEnabled() && btn->isCheckable()) {
                     btn->toggle();
+                    if (!guard) {
+                        return;
+                    }
                 }
             }
             emit activated();
+            if (!guard) {
+                return;
+            }
         }
     }
     QWidget::mouseReleaseEvent(event);

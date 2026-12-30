@@ -2,6 +2,7 @@
 #include "arrera_qt/arrera_theme.h"
 
 #include <QFontMetrics>
+#include <QPointer>
 
 namespace {
 QColor withAlpha(QColor col, int alpha)
@@ -195,8 +196,16 @@ void ASegmentedButton::mouseReleaseEvent(QMouseEvent *event)
     if (isEnabled() && event->button() == Qt::LeftButton) {
         const int releaseIdx = segmentAt(event->pos());
         if (releaseIdx >= 0 && releaseIdx == _pressedIndex) {
+            // Un slot relié à ces signaux peut supprimer le widget.
+            const QPointer<ASegmentedButton> guard(this);
             setCurrentIndex(releaseIdx);
+            if (!guard) {
+                return;
+            }
             emit segmentClicked(releaseIdx);
+            if (!guard) {
+                return;
+            }
         }
         _pressedIndex = -1;
         update();

@@ -2,6 +2,7 @@
 #include "arrera_qt/arrera_theme.h"
 
 #include <QFontMetrics>
+#include <QPointer>
 
 namespace {
 QColor blendColors(const QColor &base, const QColor &overlay, qreal ratio)
@@ -297,34 +298,39 @@ void APushButton::leaveEvent(QEvent *event)
     }
 }
 
+// Un slot relié au clic peut supprimer le bouton, par exemple en fermant sa fenêtre.
 void APushButton::mousePressEvent(QMouseEvent *event)
 {
+    const QPointer<APushButton> guard(this);
     QPushButton::mousePressEvent(event);
-    if (isEnabled()) {
+    if (guard && isEnabled()) {
         animateToCurrentState();
     }
 }
 
 void APushButton::mouseReleaseEvent(QMouseEvent *event)
 {
+    const QPointer<APushButton> guard(this);
     QPushButton::mouseReleaseEvent(event);
-    if (isEnabled()) {
+    if (guard && isEnabled()) {
         animateToCurrentState();
     }
 }
 
 void APushButton::keyPressEvent(QKeyEvent *event)
 {
+    const QPointer<APushButton> guard(this);
     QPushButton::keyPressEvent(event);
-    if (isEnabled() && (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
+    if (guard && isEnabled() && (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
         animateToCurrentState();
     }
 }
 
 void APushButton::keyReleaseEvent(QKeyEvent *event)
 {
+    const QPointer<APushButton> guard(this);
     QPushButton::keyReleaseEvent(event);
-    if (isEnabled() && (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
+    if (guard && isEnabled() && (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
         animateToCurrentState();
     }
 }

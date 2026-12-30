@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QFontMetrics>
 #include <QPainter>
+#include <QPointer>
 #include <QPushButton>
 
 namespace {
@@ -178,8 +179,12 @@ void AToast::init()
 
     connect(_closeBtn, &QAbstractButton::clicked, this, &AToast::dismiss);
     connect(_actionBtn, &QAbstractButton::clicked, this, [this]() {
+        // L'action peut fermer la fenêtre, et le toast avec elle.
+        const QPointer<AToast> guard(this);
         emit actionTriggered();
-        dismiss();
+        if (guard) {
+            dismiss();
+        }
     });
 
     if (parentWidget()) {
