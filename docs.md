@@ -31,6 +31,7 @@ Guide complet d'utilisation de la bibliothèque **Arrera Qt** (Qt 6 / C++17), in
    - [`AProgressBar`](#aprogressbar)
    - [`ALabel`](#alabel)
    - [`ASettingRow`](#asettingrow)
+   - [`ACalendar`](#acalendar)
    - [`AToast`](#atoast)
 8. [Utilisation avec Qt Designer](#8-utilisation-avec-qt-designer)
 
@@ -53,7 +54,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.5
+    GIT_TAG v1.1.6
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -582,6 +583,30 @@ row->setActivatable(true);
 row->setShowDivider(true);
 row->setWidget(new ASwitch(row));
 layout->addWidget(row);
+```
+
+---
+
+### `ACalendar`
+**Header :** `arrera_qt/acalendar.h` · **Hérite de :** `QWidget`
+
+Calendrier d'un mois : rond plein sur le jour choisi, rond pâle sur aujourd'hui, et point sous les jours signalés. La semaine commence le lundi ; les noms suivent la langue du système, ou celle donnée par `setLocale()`.
+
+- **Propriété :** `selectedDate` / `setSelectedDate(const QDate &)` *(slot ; aujourd'hui au départ, `QDate()` retire le choix)*
+- **Méthodes :**
+  - `QList<QDate> markedDates() const`, `setMarkedDates(const QList<QDate> &)`
+  - `QDate displayedMonth() const` *(premier jour du mois)*, `setDisplayedMonth(const QDate &)` *(slot)*
+  - `showPreviousMonth()`, `showNextMonth()` *(slots)*
+- **Signaux :**
+  - `dateSelected(QDate)` : l'utilisateur a choisi un jour
+  - `selectedDateChanged(QDate)` : le jour choisi a changé, même par le code
+  - `monthChanged(int year, int month)`
+- **Clavier :** flèches (jour), `Page préc.` / `Page suiv.` (mois), `Début` / `Fin` (bords du mois)
+
+```cpp
+auto *calendar = new ACalendar(parent);
+calendar->setMarkedDates({QDate(2026, 12, 3), QDate(2026, 12, 9)});
+connect(calendar, &ACalendar::dateSelected, this, &MonWidget::afficherEvenements);
 ```
 
 ---

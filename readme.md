@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
     arrera_qt
     GIT_REPOSITORY https://github.com/Arrera-Librairy/Arrera_qt.git
-    GIT_TAG v1.1.5
+    GIT_TAG v1.1.6
 )
 FetchContent_MakeAvailable(arrera_qt)
 
@@ -110,6 +110,7 @@ Chaque thème expose automatiquement des tokens accessibles via `Arrera_Theme::c
 | | `AProgressBar` | `arrera_qt/aprogressbar.h` | Barre de progression déterminée et indéterminée |
 | | `ALabel` | `arrera_qt/alabel.h` | Typographie (`Title`, `Subtitle`, `Body`, `Caption`, `muted`) |
 | | `ASettingRow` | `arrera_qt/asettingrow.h` | Ligne de paramètre style `AdwActionRow` |
+| | `ACalendar` | `arrera_qt/acalendar.h` | Calendrier d'un mois, avec un point sous les jours signalés |
 | | `AToast` | `arrera_qt/atoast.h` | Notification flottante (`Info`, `Success`, `Warning`, `Danger`) |
 
 ---

@@ -3,6 +3,7 @@
 #include "achatpreview.h"
 
 #include "arrera_qt/aapplicationbar.h"
+#include "arrera_qt/acalendar.h"
 #include "arrera_qt/acheckbox.h"
 #include "arrera_qt/acombobox.h"
 #include "arrera_qt/aframe.h"
@@ -175,6 +176,10 @@ ArreraWidgetCollection::ArreraWidgetCollection(QObject *parent)
             "ASpinBox", "arrera_qt/aspinbox.h",
             "Sélecteur numérique avec boutons - / + style M3 / GTK4", false,
             QStringLiteral("<widget class=\"ASpinBox\" name=\"aSpinBox\"/>"), this),
+        makePlugin<ACalendar>(
+            "ACalendar", "arrera_qt/acalendar.h",
+            "Calendrier d'un mois, avec un point sous les jours signalés", false,
+            QStringLiteral("<widget class=\"ACalendar\" name=\"aCalendar\"/>"), this),
         makePlugin<ATabWidget>(
             "ATabWidget", "arrera_qt/atabwidget.h",
             "Conteneur à onglets animés (Pill ou Underline)", true,

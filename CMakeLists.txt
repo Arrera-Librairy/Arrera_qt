@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(arrera_qt VERSION 1.1.5 LANGUAGES CXX)
+project(arrera_qt VERSION 1.1.6 LANGUAGES CXX)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
@@ -15,6 +15,7 @@ option(ARRERA_QT_INSTALL "Enable install targets for arrera_qt" ${ARRERA_QT_IS_T
 
 qt_add_library(arrera_qt STATIC
     include/arrera_qt/aapplicationbar.h
+    include/arrera_qt/acalendar.h
     include/arrera_qt/acheckbox.h
     include/arrera_qt/acombobox.h
     include/arrera_qt/aframe.h
@@ -36,6 +37,7 @@ qt_add_library(arrera_qt STATIC
     include/arrera_qt/atabwidget.h
     include/arrera_qt/atoast.h
     src/aapplicationbar.cpp
+    src/acalendar.cpp
     src/acheckbox.cpp
     src/acombobox.cpp
     src/aframe.cpp
